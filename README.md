@@ -42,3 +42,15 @@ Leave the in-game movie button off. Wine cannot encode those clips, and the game
 - A Hyprland rule that keeps Zwift opaque and tiled, and leaves Super shortcuts to the desktop
 
 The game files live in `~/.local/share/zwift`. The Wine prefix lives in `~/.local/share/zwift-wine`.
+
+## Uninstall
+
+Quit Zwift, then run:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/aponhcet/omarchy-zwift/main/uninstall.sh)
+```
+
+It asks before removing anything. It deletes the game files, the Wine prefix, the launchers, the menu entry, and the Hyprland rule. It also removes the `zwift-bootstrap-bin` package when that package is installed.
+
+Wine stays installed. Rides and settings in `~/Documents/Zwift` stay unless you answer yes to the second question.

@@ -13,7 +13,11 @@ if [[ ! -f ${root}/share/zwift-start ]]; then
 	dest="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-zwift/src"
 	rm -rf "$dest"
 	git clone --depth 1 "$repo" "$dest"
-	exec "$dest/install.sh"
+	exec "$dest/install.sh" "$@"
+fi
+
+if [[ ${1:-} == --uninstall ]]; then
+	exec "${root}/uninstall.sh"
 fi
 
 bin_dir="${HOME}/.local/bin"
@@ -90,8 +94,10 @@ install_window_rule() {
 	fi
 	cat >>"$hypr_config" <<'EOF'
 
+-- BEGIN omarchy-zwift
 -- Zwift window rule. The file is ~/.config/hypr/apps/zwift.lua.
 require("hypr.apps.zwift")
+-- END omarchy-zwift
 EOF
 	if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && command -v hyprctl >/dev/null 2>&1; then
 		hyprctl reload
