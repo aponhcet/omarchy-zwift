@@ -1,0 +1,3 @@
+#!/bin/bash
+echo "drop $*" >>"${ZWIFT_TEST_LOG:?}"
+exit 0

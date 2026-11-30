@@ -54,3 +54,21 @@ bash <(curl -fsSL https://raw.githubusercontent.com/aponhcet/omarchy-zwift/main/
 It asks before removing anything. It deletes the game files, the Wine prefix, the launchers, the menu entry, and the Hyprland rule. It also removes the `zwift-bootstrap-bin` package when that package is installed.
 
 Wine stays installed. Rides and settings in `~/Documents/Zwift` stay unless you answer yes to the second question.
+
+## Test
+
+```bash
+bash test/qa.sh
+```
+
+The checks parse the scripts and run the uninstaller against a temporary home. They do not read or write your Zwift files, your Hyprland config, or the running desktop. GitHub runs the same checks on every push.
+
+## Release
+
+`VERSION` is the version. `test/qa.sh` requires that same `major.minor.patch` value, and a `CHANGELOG.md` section with that heading.
+
+1. Set `VERSION` and add the changelog section.
+2. Push to `main` and wait until the test workflow is green on that commit.
+3. Tag that commit `vX.Y.Z` and push the tag.
+
+The release workflow runs the same checks, refuses a tag that does not match `VERSION`, and publishes the GitHub release from the changelog section. It does not change the branch.

@@ -25,7 +25,7 @@ rides="${HOME}/Documents/Zwift"
 hypr_config="${HOME}/.config/hypr/hyprland.lua"
 rule="${HOME}/.config/hypr/apps/zwift.lua"
 desktop="${data}/applications/zwift.desktop"
-omarchy_link="/usr/share/omarchy/bin/omarchy-install-gaming-zwift"
+omarchy_link="${OMARCHY_ZWIFT_LINK:-/usr/share/omarchy/bin/omarchy-install-gaming-zwift}"
 
 log() {
 	printf '%s\n' "$*"
@@ -116,46 +116,7 @@ rmdir "${HOME}/.config/hypr/apps" 2>/dev/null || true
 update-desktop-database "${data}/applications" 2>/dev/null || true
 
 if [[ -f $hypr_config ]]; then
-	python3 - "$hypr_config" <<'PY'
-import pathlib, sys
-path = pathlib.Path(sys.argv[1])
-lines = path.read_text().splitlines(keepends=True)
-out = []
-i = 0
-while i < len(lines):
-    line = lines[i]
-    if line.startswith("-- BEGIN omarchy-zwift"):
-        while i < len(lines) and not lines[i].startswith("-- END omarchy-zwift"):
-            i += 1
-        i += 1
-        continue
-    if "o.window" in line and "zwiftapp" in line:
-        while out and out[-1].strip() == "":
-            out.pop()
-        comments = []
-        while out and out[-1].lstrip().startswith("--"):
-            comments.append(out.pop())
-        comments.reverse()
-        if not any("Zwift" in item or "zwift" in item for item in comments):
-            out.extend(comments)
-        depth = 0
-        started = False
-        while i < len(lines):
-            depth += lines[i].count("{") - lines[i].count("}")
-            started = True
-            i += 1
-            if started and depth <= 0:
-                break
-        continue
-    out.append(line)
-    i += 1
-text = "".join(out)
-while "\n\n\n" in text:
-    text = text.replace("\n\n\n", "\n\n")
-if text and not text.endswith("\n"):
-    text += "\n"
-path.write_text(text)
-PY
+	python3 "${root}/share/remove-zwift-rule.py" "$hypr_config"
 	if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && command -v hyprctl >/dev/null 2>&1; then
 		hyprctl reload
 		hyprctl configerrors

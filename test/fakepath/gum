@@ -1,0 +1,11 @@
+#!/bin/bash
+# Test double for `gum confirm`. One answer per line in $ZWIFT_TEST_ANSWERS: yes or no.
+answers="${ZWIFT_TEST_ANSWERS:?}"
+line=$(head -n 1 "$answers" || true)
+if [[ -z $line ]]; then
+	echo "gum: no answer left" >&2
+	exit 1
+fi
+tail -n +2 "$answers" >"${answers}.next"
+mv "${answers}.next" "$answers"
+[[ $line == yes ]]

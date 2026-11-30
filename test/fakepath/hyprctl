@@ -1,0 +1,3 @@
+#!/bin/bash
+echo "hyprctl $*" >>"${ZWIFT_TEST_LOG:?}"
+exit 0

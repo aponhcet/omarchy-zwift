@@ -1,0 +1,7 @@
+#!/bin/bash
+# Test double for `pacman -Qq zwift-bootstrap-bin`.
+if [[ -n ${ZWIFT_TEST_PKG:-} && -f $ZWIFT_TEST_PKG ]]; then
+	echo zwift-bootstrap-bin
+	exit 0
+fi
+exit 1

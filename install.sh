@@ -23,7 +23,6 @@ fi
 bin_dir="${HOME}/.local/bin"
 data="${XDG_DATA_HOME:-${HOME}/.local/share}"
 prefix="${data}/zwift-wine"
-game="${data}/zwift"
 cache="${XDG_CACHE_HOME:-${HOME}/.cache}/omarchy-zwift"
 hypr_config="${HOME}/.config/hypr/hyprland.lua"
 rule="${HOME}/.config/hypr/apps/zwift.lua"

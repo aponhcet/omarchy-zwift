@@ -1,0 +1,6 @@
+#!/bin/bash
+# Test double. Zwift is "running" only when $ZWIFT_TEST_RUNNING exists.
+if [[ -n ${ZWIFT_TEST_RUNNING:-} && -f $ZWIFT_TEST_RUNNING ]]; then
+	exit 0
+fi
+exit 1
