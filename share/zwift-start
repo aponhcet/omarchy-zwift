@@ -1,0 +1,47 @@
+#!/bin/sh
+# Update the Zwift game files, then start ZwiftApp.exe with Wine.
+# The parent of the game is a ZwiftLauncher.exe stub from zwift-bootstrap.
+# Without that parent, Zwift tries the Windows updater and shows
+# "Could not run Update process" (ERROR ZA1).
+
+set -u
+
+export WINEPREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/zwift-wine"
+export WINEDEBUG="${WINEDEBUG:--all}"
+export DISPLAY="${DISPLAY:-:0}"
+unset WAYLAND_DISPLAY
+
+bootstrap="$(command -v zwift-bootstrap || true)"
+if [ -z "$bootstrap" ]; then
+	echo "zwift-bootstrap is not installed. Run the Omarchy Zwift installer again." >&2
+	exit 1
+fi
+
+# Wine does not implement the Windows video encoder. Leaving the ride
+# recorder on can crash the game while it finishes a clip.
+prefs="${HOME}/Documents/Zwift/prefs.xml"
+if [ -f "$prefs" ] && command -v python3 >/dev/null 2>&1; then
+	python3 - "$prefs" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+new = text
+for key in ("VIDEO_CAPTURE_ENABLED", "VIDEO_CAPTURE_ENABLED_DEFAULT"):
+    new = new.replace(f"<{key}>1</{key}>", f"<{key}>0</{key}>")
+if new != text:
+    path.write_text(new)
+PY
+fi
+
+# install updates an existing directory. Exit 130 is Cancel in the progress window.
+"$bootstrap" install --window
+status=$?
+case $status in
+	0) ;;
+	130) exit 0 ;;
+	*)
+		notify-send -a Zwift "Zwift update failed" "Starting the installed version."
+		;;
+esac
+
+exec "$bootstrap" launch "$@"
